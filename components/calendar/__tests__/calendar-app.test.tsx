@@ -689,13 +689,29 @@ describe('CalendarApp quick editor', () => {
 });
 
 describe('CalendarApp creating in the month view', () => {
-  it('opens the quick editor for an all-day event on a single click', async () => {
+  it('opens the quick editor with a time to set on a single click', async () => {
+    setUp([], 'month');
+    renderApp();
+    fireEvent.click(monthCell(/October 15, 2026/)!);
+    const quick = await screen.findByRole('dialog', { name: 'quick_create.aria_label' });
+    expect(within(quick).getByLabelText('events.all_day')).not.toBeChecked();
+    const start = within(quick).getByLabelText('form.start_time');
+    fireEvent.change(start, { target: { value: '10:00' } });
+    fireEvent.blur(start);
+    fireEvent.click(within(quick).getByRole('button', { name: 'form.save' }));
+    await waitFor(() => expect(store.createEvent).toHaveBeenCalledTimes(1));
+    expect(store.createEvent.mock.calls[0][1]).toMatchObject({
+      start: '2026-10-15T10:00:00', duration: 'PT1H', showWithoutTime: false, freeBusyStatus: 'busy',
+    });
+  });
+
+  it('opens the quick editor for an all-day event once All day is ticked', async () => {
     setUp([], 'month');
     renderApp();
     const day = monthCell(/October 15, 2026/)!;
     fireEvent.click(day);
     const quick = await screen.findByRole('dialog', { name: 'quick_create.aria_label' });
-    expect(within(quick).getByText('events.all_day')).toBeInTheDocument();
+    fireEvent.click(within(quick).getByLabelText('events.all_day'));
     fireEvent.change(within(quick).getByLabelText('form.title'), { target: { value: 'Holiday' } });
     fireEvent.click(within(quick).getByRole('button', { name: 'form.save' }));
     await waitFor(() => expect(store.createEvent).toHaveBeenCalledTimes(1));

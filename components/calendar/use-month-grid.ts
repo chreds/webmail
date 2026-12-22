@@ -24,8 +24,8 @@ import { announce } from "@/lib/announce";
 
 export interface CalendarMonthViewProps extends CalendarGridProps {
   onSelectDate: (date: Date) => void;
-  /** A click on a day's empty space: a new all-day event there (wide screens). */
-  onCreateAllDay?: (date: Date) => void;
+  /** A click on a day's empty space: a new event there (wide screens). */
+  onCreateOnDay?: (date: Date) => void;
   /**
    * Days picked by a drag over empty day space, a long press and drag on
    * touch, or Shift+arrows and Enter: a new all-day event over them. Left

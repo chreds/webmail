@@ -34,7 +34,7 @@ function renderMonth(overrides: Partial<Props> = {}) {
     calendars,
     onSelectDate: vi.fn(),
     onSelectEvent: vi.fn(),
-    onCreateAllDay: vi.fn(),
+    onCreateOnDay: vi.fn(),
     onCreateRange: vi.fn(),
     onOpenDay: vi.fn(),
     onContextMenuEmpty: vi.fn(),
@@ -100,7 +100,7 @@ describe('Month view: dragging over days', () => {
 
     expect(props.onCreateRange).toHaveBeenCalledTimes(1);
     expect(props.onCreateRange).toHaveBeenCalledWith(new Date(2026, 10, 5), new Date(2026, 10, 10));
-    expect(props.onCreateAllDay).not.toHaveBeenCalled();
+    expect(props.onCreateOnDay).not.toHaveBeenCalled();
   });
 
   it('works backwards too', () => {
@@ -118,14 +118,14 @@ describe('Month view: dragging over days', () => {
     expect(props.onCreateRange).toHaveBeenCalledWith(new Date(2026, 10, 5), new Date(2026, 10, 7));
   });
 
-  it('leaves a click on the empty space of a day to the click: one all-day event there', () => {
+  it('leaves a click on the empty space of a day to the click: one new event there', () => {
     const { props } = renderMonth();
     const day = cell('2026-11-12');
     fireEvent.pointerDown(day, { ...mouse, ...pointOf('2026-11-12') });
     fireEvent.pointerUp(day, { ...mouse, ...pointOf('2026-11-12') });
     fireEvent.click(day);
     expect(props.onCreateRange).not.toHaveBeenCalled();
-    expect(props.onCreateAllDay).toHaveBeenCalledWith(new Date(2026, 10, 12));
+    expect(props.onCreateOnDay).toHaveBeenCalledWith(new Date(2026, 10, 12));
   });
 
   it("doesn't count the click that ends a drag as a click on the last day", () => {
@@ -133,7 +133,7 @@ describe('Month view: dragging over days', () => {
     drag('2026-11-12', '2026-11-13');
     fireEvent.click(cell('2026-11-13'));
     expect(props.onCreateRange).toHaveBeenCalledTimes(1);
-    expect(props.onCreateAllDay).not.toHaveBeenCalled();
+    expect(props.onCreateOnDay).not.toHaveBeenCalled();
   });
 
   it('starts nothing from an event bar, the date number or "+N more"', () => {
@@ -153,7 +153,7 @@ describe('Month view: dragging over days', () => {
   });
 
   it('picks nothing where no calendar can take a new event', () => {
-    const { props } = renderMonth({ onCreateRange: undefined, onCreateAllDay: undefined });
+    const { props } = renderMonth({ onCreateRange: undefined, onCreateOnDay: undefined });
     drag('2026-11-05', '2026-11-10', ['2026-11-06'], false);
     expect(picked()).toEqual(['2026-11-04']);
     fireEvent.pointerUp(cell('2026-11-05'), { ...mouse, ...pointOf('2026-11-10') });

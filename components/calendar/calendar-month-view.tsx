@@ -227,7 +227,7 @@ function MonthDay({ grid, row, dayIndex, fit }: {
   const { checkIsSameMonth, checkIsSameDay, checkIsToday, formatFullDate, monthLabelKeys, getMonth, formatDayNumber } = grid.locale;
   const { highlight, rangeSelect, rovingKey, handleDayKeyDown, draftRange } = grid.selection;
   const { dropDayKey, handleCellDragOver, handleCellDragLeave, handleCellDrop } = grid.drop;
-  const { selectedDate, onSelectDate, isMobile, onCreateAllDay, onContextMenuEmpty, onOpenDay, pendingPreview,
+  const { selectedDate, onSelectDate, isMobile, onCreateOnDay, onContextMenuEmpty, onOpenDay, pendingPreview,
     selectedEventId, highlightEventId = null, currentUserEmails, canEditEvent = () => true, onSelectEvent,
     onHoverEvent, onHoverLeave, onContextMenuEvent, onReplyEvent, onToggleTaskComplete, onSelectTask } = grid.props;
   const hiddenPerDay = fit?.hidden ?? null;
@@ -252,7 +252,7 @@ function MonthDay({ grid, row, dayIndex, fit }: {
         if (rangeSelect.wasDragging.current) return;
         onSelectDate(day);
         // On phones a tap opens the day instead.
-        if (!isMobile) onCreateAllDay?.(day);
+        if (!isMobile) onCreateOnDay?.(day);
       }}
       onContextMenu={onContextMenuEmpty ? (e) => onContextMenuEmpty(e, day, undefined, true) : undefined}
       onDragOver={(e) => handleCellDragOver(e, key)}

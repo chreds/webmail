@@ -8,13 +8,13 @@ import type { PendingEventPreview } from "@/components/calendar/event-modal";
 import { defaultShowAs } from "@/lib/calendar-event-form-values";
 import { consumePendingEventDraft } from "@/lib/event-from-mail";
 import { buildAllDayDuration, getPrimaryCalendarId } from "@/lib/calendar-utils";
-import { fromDisplayDate, getEffectiveTimeZone } from "@/lib/timezone";
+import { displayNow, fromDisplayDate, getEffectiveTimeZone } from "@/lib/timezone";
 import { distinctAccountDefaultColors, eventTargets, preferredTarget } from "@/lib/calendar-targets";
 import { useWritableTaskLists } from "./use-writable-task-lists";
 import { canCreateEventsIn } from "@/lib/calendar-editability";
 import { generateUUID } from "@/lib/uuid";
 import type { CalendarEvent } from "@/lib/jmap/types";
-import { endAfterEventLength } from "@/lib/calendar-event-length";
+import { defaultTimesOn, endAfterEventLength } from "@/lib/calendar-event-length";
 import type { useCalendarShell } from "@/components/calendar/use-calendar-shell";
 import type { useCalendarData, useCalendarIdentity } from "@/components/calendar/use-calendar-data";
 import type { useCalendarViewMode } from "@/components/calendar/use-calendar-view-mode";
@@ -76,8 +76,15 @@ export function useCalendarCreate(
     setEditEvent, setShowTaskModal, setEditTask, setQuickDraft,
   ]);
 
-  // A day in the month view or the all-day row: an all-day event, the same
-  // quick editor as a slot in week and day view.
+  // A day in the month view: a time on that day, to change or to turn into
+  // All day in the quick editor.
+  const handleGridCreateOnDay = useCallback((day: Date) => {
+    const { start, end } = defaultTimesOn(day, defaultEventLength, displayNow());
+    handleGridCreate(start, end);
+  }, [handleGridCreate, defaultEventLength]);
+
+  // The all-day row: an all-day event, the same quick editor as a slot in
+  // week and day view.
   const handleGridCreateAllDay = useCallback((day: Date) => {
     const start = new Date(day);
     start.setHours(0, 0, 0, 0);
@@ -206,7 +213,7 @@ export function useCalendarCreate(
   }, [client, calendars.length, handleDuplicateEvent]);
 
   return {
-    writableTaskCalendars, writableCalendars, handleGridCreate, handleGridCreateAllDay,
+    writableTaskCalendars, writableCalendars, handleGridCreate, handleGridCreateOnDay, handleGridCreateAllDay,
     canCreateEvents, handleGridCreateDays, closeQuickCreate, openCreateForView, createLabel,
     handleQuickCreateMoreOptions, handleQuickCreateSave, gridPreview, handleDuplicateEvent,
   };

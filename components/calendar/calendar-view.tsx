@@ -95,7 +95,7 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
   const { handleSelectEvent, handleContextMenuEvent, handleContextMenuEmpty, handleHoverEvent,
     handleHoverLeave } = page.details;
   const { revealAt } = page.save;
-  const { handleGridCreate, handleGridCreateAllDay, canCreateEvents, handleGridCreateDays,
+  const { handleGridCreate, handleGridCreateOnDay, handleGridCreateAllDay, canCreateEvents, handleGridCreateDays,
     gridPreview } = page.create;
   const { handleMoveEvent } = page.mutations;
   const { searchResults, allCalendars, canEditEvent, visibleEvents, calendarTasks } = page.visible;
@@ -146,7 +146,7 @@ function CalendarViewContent({ page }: { page: CalendarPage }) {
           {...grid}
           onSelectDate={handleSelectDate}
           onOpenDay={handleOpenDay}
-          onCreateAllDay={canCreateEvents ? handleGridCreateAllDay : undefined}
+          onCreateOnDay={canCreateEvents ? handleGridCreateOnDay : undefined}
           onCreateRange={canCreateEvents ? handleGridCreateDays : undefined}
           firstDayOfWeek={firstDayOfWeek}
           recentEventId={justSaved?.id ?? null}
