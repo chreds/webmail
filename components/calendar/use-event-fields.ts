@@ -13,7 +13,7 @@ import { displayToZoneWall, eventFormTimeZone, zoneWallToDisplay } from "@/lib/e
 import { eventTargets, preferredTarget } from "@/lib/calendar-targets";
 import { useAccountStore } from "@/stores/account-store";
 import { useCalendarStore } from "@/stores/calendar-store";
-import { endAfterEventLength } from "@/lib/calendar-event-length";
+import { defaultTimesOn, endAfterEventLength } from "@/lib/calendar-event-length";
 import type { editorProps, useEventDisplay } from "@/components/calendar/event-modal";
 import { shiftedEnd, defaultShowAs, endDateForTime, formatDateInput, formatTimeInput } from "@/lib/calendar-event-form-values";
 import { type AlertRow, alertRowsOf } from "@/lib/calendar-event-form-alerts";
@@ -101,6 +101,14 @@ export function useEventFields(
   const showAsPickedRef = useRef(false);
   const handleAllDayChange = (next: boolean) => {
     setAllDay(next);
+    // An event that opened as all-day has no times yet, only its day's
+    // bounds: moving the start would carry the end into the next day.
+    const openedAllDay = seed ? seed.showWithoutTime : defaultAllDay;
+    if (!next && openedAllDay && startTime === initial.startTime && endTime === initial.endTime) {
+      const times = defaultTimesOn(new Date(`${startDate}T00:00:00`), defaultEventLength, displayNow());
+      setStartTime(formatTimeInput(times.start));
+      setEndTime(formatTimeInput(times.end));
+    }
     if (!seed && !showAsPickedRef.current) setFreeBusyStatus(defaultShowAs(next));
   };
   const [privacy, setPrivacy] = useState<CalendarEvent["privacy"]>(seed?.privacy ?? "public");
