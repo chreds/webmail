@@ -214,8 +214,17 @@ export function buildWeekSegmentsRaw(events: CalendarEvent[], weekDays: Date[]):
   return rawSegments;
 }
 
-export function buildWeekSegments(events: CalendarEvent[], weekDays: Date[], firstId?: string | null): CalendarWeekSegment[] {
-  return packWeekSegments(buildWeekSegmentsRaw(events, weekDays), firstId);
+/**
+ * `firstId` takes the top row only when its place in the usual order lies
+ * past the `visibleRows` a day shows; otherwise the week keeps that order.
+ */
+export function buildWeekSegments(
+  events: CalendarEvent[], weekDays: Date[], firstId?: string | null, visibleRows = 0,
+): CalendarWeekSegment[] {
+  const raw = buildWeekSegmentsRaw(events, weekDays);
+  const ordered = packWeekSegments(raw);
+  const hidden = !!firstId && ordered.some((segment) => segment.event.id === firstId && segment.row >= visibleRows);
+  return hidden ? packWeekSegments(raw, firstId) : ordered;
 }
 
 /**

@@ -111,7 +111,6 @@ function useMonthGrid(props: CalendarMonthViewProps) {
   const { overlayTop, rowHeight, chipHeight, baseRowMinHeight } = monthGridMetrics(Boolean(isMobile), textScale);
   const locale = useCalendarLocale();
   const { getMonthGridDays } = locale;
-  const { weeks, calendarMap, eventsByDate, narrowDayNames, weekSegments } = useMonthWeeks(props);
   const viewport = useMonthViewport(highlightEventId);
   const { availableHeight, viewportWidth } = viewport;
   // Wide screens: the weeks of the month navigated to fill the pane (pim-6),
@@ -126,6 +125,8 @@ function useMonthGrid(props: CalendarMonthViewProps) {
   // Phones keep growing the row to fit.
   const rowCapacity = Math.max(1, Math.floor((rowMinHeight - overlayTop - 4 - 8) / rowHeight));
   const capRows = showChips && !isMobile;
+  // Rows that grow with their entries hide none.
+  const { weeks, calendarMap, eventsByDate, narrowDayNames, weekSegments } = useMonthWeeks(props, capRows ? rowCapacity : Infinity);
   // "+n more" sits beside the date, so every row the cell has room for
   // holds an entry and the link costs none (pim-p3-3; before, a full day
   // gave up its last row to it, and an event over several days was hidden
