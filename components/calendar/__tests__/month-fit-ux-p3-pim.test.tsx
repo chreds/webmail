@@ -58,6 +58,30 @@ describe('month view: as many entries as fit (pim-p3-3)', () => {
     expect(bar.closest('[data-just-saved]')).not.toBeNull();
   });
 
+  const timed = (id: string, start: string) => ({
+    ...allDay(id, start), start, duration: 'PT1H', showWithoutTime: false,
+  }) as CalendarEvent;
+  const topOf = (title: string) => {
+    let el: HTMLElement | null = screen.getByText(title);
+    while (el && !el.style.top) el = el.parentElement;
+    return parseFloat(el!.style.top);
+  };
+
+  it('puts a just-created event in time order when its day has room', () => {
+    renderView({
+      events: [timed('late', '2026-09-10T10:00:00'), timed('early', '2026-09-10T08:30:00')],
+      recentEventId: 'late', highlightEventId: 'late',
+    });
+    expect(topOf('Event early')).toBeLessThan(topOf('Event late'));
+  });
+
+  it('still shows a just-created event that time order would hide behind "+n more"', () => {
+    const early = [8, 9, 10, 11].map((h) => timed(`h${h}`, `2026-09-10T${String(h).padStart(2, '0')}:00:00`));
+    renderView({ events: [...early, timed('late', '2026-09-10T18:00:00')], recentEventId: 'late' });
+    expect(screen.getByText('Event late')).toBeInTheDocument();
+    expect(screen.queryByText('Event h11')).toBeNull();
+  });
+
   it('keeps day cells out of their own stacking context, so the next day can not paint over a long bar', () => {
     const { container } = renderView({ events: [allDay('long', '2026-09-08', 3)] });
     const cells = Array.from(container.querySelectorAll('[data-day-button]')).map((b) => b.closest('[class*="border-e"]')!);

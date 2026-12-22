@@ -36,8 +36,8 @@ export interface CalendarMonthViewProps extends CalendarGridProps {
   onOpenDay?: (date: Date) => void;
   firstDayOfWeek?: number;
   /**
-   * The event created last: it gets its week's top row, so a full day can't
-   * hide it behind "+n more" (pim-p3-3).
+   * The event created last: it gets its week's top row when a full day would
+   * hide it behind "+n more" (pim-p3-3), and its usual place otherwise.
    */
   recentEventId?: string | null;
   /** A just-created event, marked for a moment and scrolled to (pim-p3-3). */
@@ -46,7 +46,7 @@ export interface CalendarMonthViewProps extends CalendarGridProps {
 
 export function useMonthWeeks({
   calendars, events, tasks, rangeStart, rangeEnd, recentEventId = null,
-}: CalendarMonthViewProps) {
+}: CalendarMonthViewProps, visibleRows: number) {
   // The loaded window is a run of whole weeks (#759): scrolling moves through
   // them continuously and the edges widen the window.
   const weeks = useMemo(() => {
@@ -95,7 +95,7 @@ export function useMonthWeeks({
 
   const weekSegments = useMemo(() => {
     return weeks.map((week) => {
-      const segments = buildWeekSegments(events, week, recentEventId);
+      const segments = buildWeekSegments(events, week, recentEventId, visibleRows);
       const rowCount = segments.reduce((maxRows, segment) => Math.max(maxRows, segment.row + 1), 0);
       // Tasks stack under the lowest event of their own day rather than of
       // the whole week, so a busy Monday does not push Friday's tasks down.
@@ -107,7 +107,7 @@ export function useMonthWeeks({
       );
       return { week, segments, rowCount, dayEventRows, dayTasks, contentRows };
     });
-  }, [events, weeks, tasksByDate, recentEventId]);
+  }, [events, weeks, tasksByDate, recentEventId, visibleRows]);
   return { weeks, calendarMap, eventsByDate, narrowDayNames, weekSegments };
 }
 
