@@ -1,3 +1,4 @@
+import { isSameDay } from 'date-fns';
 import { formatTimedDuration } from './calendar-duration';
 
 /**
@@ -23,6 +24,20 @@ export function endAfterEventLength(start: Date, minutes: unknown): Date {
   const end = new Date(start);
   end.setMinutes(end.getMinutes() + eventLengthMs(minutes) / 60_000);
   return end;
+}
+
+/**
+ * The time suggested on `day` when none was picked: the next full hour, for
+ * the default length, or 9:00 when that would run past midnight.
+ */
+export function defaultTimesOn(day: Date, minutes: unknown, now: Date): { start: Date; end: Date } {
+  const at = (hour: number) => {
+    const start = new Date(day);
+    start.setHours(hour, 0, 0, 0);
+    return { start, end: endAfterEventLength(start, minutes) };
+  };
+  const next = at(now.getHours() + 1);
+  return isSameDay(next.start, day) && isSameDay(next.end, day) ? next : at(9);
 }
 
 /** The length as a JSCalendar duration ("PT30M", "PT1H30M"). */
